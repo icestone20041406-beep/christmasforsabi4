@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas Sabi!</title>
+    <style>
+        :root {
+            --christmas-red: #d42426;
+            --christmas-green: #165b33;
+            --tree-green: #1a4a15;
+            --gold: #f8b229;
+            --wood: #5d3a1a;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; min-height: 100vh;
+            background: linear-gradient(to bottom, #02050a 0%, #0a192f 50%, #1a2a3a 100%);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Realistic Snowdrifts --- */
+        .snow-ground {
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%; height: 80px;
+            background: #fff;
+            z-index: 2;
+            border-radius: 100% 100% 0 0 / 40% 40% 0 0;
+            box-shadow: 0 -10px 30px rgba(255,255,255,0.4);
+        }
+        .snow-ground::before {
+            content: '';
+            position: absolute;
+            top: -20px; left: -10%;
+            width: 120%; height: 60px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 100%;
+            filter: blur(10px);
+        }
+
+        #canvas-snow { position: fixed; top: 0; left: 0; z-index: 4; pointer-events: none; }
+        .stars-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+        .lightrope {
+            text-align: center; white-space: nowrap; overflow: hidden;
+            position: absolute; z-index: 20; width: 100%; top: 0; padding: 0;
+        }
+        .lightrope li {
+            display: inline-block; width: 10px; height: 20px; border-radius: 50%;
+            margin: 12px; background: #f02222; animation: lightning 2s infinite;
+        }
+        @keyframes lightning { 0%, 100% { opacity: 1; filter: brightness(1.3) drop-shadow(0 0 8px red); } 50% { opacity: 0.3; } }
+
+        .main-container {
+            display: flex; flex-direction: column; align-items: center; 
+            z-index: 10; position: relative; padding-bottom: 100px;
+        }
+
+        h1 {
+            color: var(--gold); 
+            text-shadow: 0 0 20px rgba(248,178,41,0.6);
+            font-size: 3.5rem; margin-top: 40px; font-weight: 800;
+        }
+
+        .tree-container {
+            position: relative; margin-top: 60px;
+            display: flex; flex-direction: column; align-items: center;
+            animation: treeSway 5s ease-in-out infinite;
+        }
+        @keyframes treeSway { 0%, 100% { transform: rotate(-0.5deg); } 50% { transform: rotate(0.5deg); } }
+
+        .star {
+            color: var(--gold); font-size: 60px; z-index: 15;
+            filter: drop-shadow(0 0 20px gold);
+            animation: starPulse 2s infinite alternate;
+        }
+        @keyframes starPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+        .tree-layer {
+            width: 0; height: 0;
+            border-left: 80px solid transparent; border-right: 80px solid transparent;
+            border-bottom: 100px solid var(--tree-green);
+            margin-top: -50px; position: relative;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5));
+        }
+        .layer2 { border-left-width: 120px; border-right-width: 120px; border-bottom-width: 130px; }
+        .layer3 { border-left-width: 170px; border-right-width: 170px; border-bottom-width: 160px; }
+
+        .bauble {
+            position: absolute; width: 14px; height: 14px; border-radius: 50%;
+            z-index: 5; animation: twinkle 1.5s infinite alternate;
+        }
+        @keyframes twinkle { from { opacity: 0.5; } to { opacity: 1; box-shadow: 0 0 10px white; } }
+
+        .trunk { width: 60px; height: 50px; background: #3d200a; position: relative; z-index: 3; }
+
+        .sabi-sign {
+            position: absolute; top: 170px; left: 40px; transform: rotate(-5deg); z-index: 20; text-align: center;
+        }
+        .sign-board {
+            background: var(--wood); color: #fff; padding: 8px 20px; border-radius: 3px;
+            font-weight: bold; font-family: 'Comic Sans MS', cursive, sans-serif; font-size: 1.2rem;
+            border: 2px solid #4a2e15; box-shadow: 3px 3px 10px rgba(0,0,0,0.5); text-shadow: 1px 1px 2px black;
+        }
+        .sign-post { width: 8px; height: 40px; background: var(--wood); margin: -2px auto 0; box-shadow: 2px 0 5px rgba(0,0,0,0.3); }
+
+        .presents-row { display: flex; gap: 15px; margin-top: 20px; z-index: 15; flex-wrap: wrap; justify-content: center; }
+        .gift { width: 60px; height: 60px; cursor: pointer; transition: 0.3s; }
+        .gift:hover { transform: translateY(-10px) rotate(5deg); animation: giftShake 0.5s infinite; }
+        @keyframes giftShake { 25% { transform: translateY(-10px) rotate(5deg); } 75% { transform: translateY(-10px) rotate(-5deg); } }
+
+        .gift-box { width: 100%; height: 100%; position: relative; border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .ribbon-v { position: absolute; left: 42%; width: 16%; height: 100%; background: var(--gold); }
+        .ribbon-h { position: absolute; top: 42%; width: 100%; height: 16%; background: var(--gold); }
+
+        .special-gift-box { animation: specialGlow 1.5s infinite alternate !important; }
+        @keyframes specialGlow { from { box-shadow: 0 0 10px #9b59b6; } to { box-shadow: 0 0 30px #9b59b6, 0 0 15px white; } }
+
+        #modal, #special-overlay { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 100; }
+        #modal { background: white; color: #333; padding: 40px; border-radius: 20px; border: 6px dashed var(--christmas-red); width: 85%; max-width: 350px; text-align: center; }
+        
+        #special-overlay { width: 100vw; height: 100vh; background: #050b1a; flex-direction: column; justify-content: center; align-items: center; }
+        .photo-wrap { padding: 15px 15px 70px 15px; background: white; box-shadow: 0 20px 50px rgba(0,0,0,0.9); transform: rotate(-1deg); max-width: 80%; position: relative; }
+        .photo-wrap img { display: block; max-width: 100%; max-height: 60vh; }
+        .photo-wrap::after { content: "Merry Christmas ❤️"; position: absolute; bottom: 20px; left: 0; width: 100%; color: #333; font-size: 1.4rem; font-weight: bold; text-align: center; }
+
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 99; }
+
+        .music-controls { position: fixed; bottom: 25px; left: 25px; z-index: 1000; }
+        #musicBtn { background: var(--christmas-red); color: white; border: 2px solid var(--gold); padding: 10px; border-radius: 50%; cursor: pointer; width: 55px; height: 55px; font-size: 22px; transition: 0.3s; box-shadow: 0 0 15px rgba(212, 36, 38, 0.5); }
+        #musicBtn:hover { transform: scale(1.1); }
+
+    </style>
+</head>
+<body>
+
+    <div class="stars-bg" id="stars-container"></div>
+    <ul class="lightrope" id="rope"></ul>
+    <canvas id="canvas-snow"></canvas>
+    <div class="snow-ground"></div>
+
+    <div class="main-container">
+        <h1>Merry Christmas!</h1>
+
+        <div class="tree-container">
+            <div class="star">★</div>
+            <div class="tree-layer layer1"><div class="bauble" style="top: 40px; left: -10px; background: #ff4d4d;"></div></div>
+            <div class="tree-layer layer2">
+                <div class="bauble" style="top: 30px; left: 20px; background: #f1c40f;"></div>
+                <div class="bauble" style="top: 60px; left: -40px; background: #3498db;"></div>
+            </div>
+            <div class="tree-layer layer3">
+                <div class="bauble" style="top: 40px; left: 60px; background: #e84393;"></div>
+                <div class="bauble" style="top: 80px; left: -20px; background: #f1c40f;"></div>
+                <div class="bauble" style="top: 50px; left: -70px; background: #ff4d4d;"></div>
+            </div>
+            <div class="trunk"></div>
+
+            <div class="sabi-sign">
+                <div class="sign-board">sabi</div>
+                <div class="sign-post"></div>
+            </div>
+        </div>
+
+        <div class="presents-row">
+            <div class="gift" onclick="openGift(0)"><div class="gift-box" style="background: #2980b9;"><div class="ribbon-v"></div><div class="ribbon-h"></div></div></div>
+            <div class="gift" onclick="openGift(1)"><div class="gift-box" style="background: #c0392b;"><div class="ribbon-v"></div><div class="ribbon-h"></div></div></div>
+            <div class="gift" onclick="openGift(2)"><div class="gift-box" style="background: #f39c12;"><div class="ribbon-v" style="background:#c0392b;"></div><div class="ribbon-h" style="background:#c0392b;"></div></div></div>
+            <div class="gift" onclick="openGift(3)"><div class="gift-box" style="background: #ecf0f1;"><div class="ribbon-v" style="background:#27ae60;"></div><div class="ribbon-h" style="background:#27ae60;"></div></div></div>
+            <div class="gift" onclick="openSpecial()">
+                <div class="gift-box special-gift-box" style="background: #8e44ad;">
+                    <div class="ribbon-v" style="background: white;"></div><div class="ribbon-h" style="background: white;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeModal()"></div>
+    <div id="modal">
+        <div style="font-size: 3rem;">🎁</div>
+        <div id="coupon-content" style="font-size: 1.5rem; font-weight: bold; color: var(--christmas-red); margin: 25px 0;"></div>
+        <button onclick="closeModal()" style="padding: 10px 25px; border-radius: 20px; border: none; background: #333; color: white; cursor: pointer;">Close</button>
+    </div>
+
+    <div id="special-overlay">
+        <button onclick="closeSpecial()" style="position: absolute; top: 30px; right: 30px; padding: 10px 20px; cursor: pointer; border-radius: 20px; border: none;">← Back</button>
+        <h2 style="color: #ff4d4d; font-size: 2rem; text-shadow: 2px 2px 0px white; margin-bottom: 25px;">For My Special Girl ❤️</h2>
+        <div class="photo-wrap">
+            <img src="IMG_6998.jpg" alt="Christmas Memory">
+        </div>
+    </div>
+
+    <div class="music-controls">
+        <button id="musicBtn" onclick="toggleMusic()">🎵</button>
+    </div>
+    
+    <audio id="bgMusic" loop>
+        <source src="christmas.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const audio = document.getElementById('bgMusic');
+        audio.volume = 0.2; // Sets volume to 20%
+
+        function toggleMusic() {
+            if (audio.paused) { 
+                audio.play(); 
+                document.getElementById('musicBtn').innerText = '⏸'; 
+            } else { 
+                audio.pause(); 
+                document.getElementById('musicBtn').innerText = '🎵'; 
+            }
+        }
+
+        // --- STARS GENERATOR ---
+        const starsContainer = document.getElementById('stars-container');
+        for(let i=0; i<80; i++) {
+            let star = document.createElement('div');
+            star.style.position = 'absolute';
+            star.style.width = Math.random() * 2 + 'px';
+            star.style.height = star.style.width;
+            star.style.background = 'white';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.borderRadius = '50%';
+            star.style.opacity = Math.random();
+            starsContainer.appendChild(star);
+        }
+
+        // --- LIGHTS GENERATOR ---
+        const rope = document.getElementById('rope');
+        for(let i=0; i<25; i++) {
+            let li = document.createElement('li');
+            li.style.animationDelay = (Math.random() * 2) + 's';
+            li.style.background = ['#ff2222', '#42f54e', '#22f0f0', '#f8b229'][Math.floor(Math.random()*4)];
+            rope.appendChild(li);
+        }
+
+        const coupons = [
+            "A stay up late with me coupon",
+            "A free game coupon (any)",
+            "An 'I'll say yes to anything you want for a day' coupon",
+            "A coupon for: You should get your flowers picked up soon"
+        ];
+
+        function openGift(i) {
+            document.getElementById('coupon-content').innerText = coupons[i];
+            document.getElementById('modal').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+        }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; document.getElementById('overlay').style.display = 'none'; }
+        function openSpecial() { document.getElementById('special-overlay').style.display = 'flex'; }
+        function closeSpecial() { document.getElementById('special-overlay').style.display = 'none'; }
+
+        // --- INTERACTIVE SNOW ---
+        const canvas = document.getElementById('canvas-snow');
+        const ctx = canvas.getContext('2d');
+        let width, height, snowflakes = [];
+        const mouse = { x: -1000, y: -1000, radius: 150 };
+        window.onmousemove = (e) => { mouse.x = e.clientX; mouse.y = e.clientY; };
+        function init() {
+            width = window.innerWidth; height = window.innerHeight;
+            canvas.width = width; canvas.height = height;
+            snowflakes = Array.from({length: 130}, () => ({
+                x: Math.random() * width, y: Math.random() * height,
+                size: Math.random() * 3 + 1, speed: Math.random() * 1 + 0.5,
+            }));
+        }
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            snowflakes.forEach(p => {
+                p.y += p.speed;
+                let dx = mouse.x - p.x, dy = mouse.y - p.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < mouse.radius) {
+                    let f = (mouse.radius - dist) / mouse.radius;
+                    p.x -= dx * f * 0.4; p.y -= dy * f * 0.4;
+                }
+                if (p.y > height) { p.y = -10; p.x = Math.random() * width; }
+                ctx.moveTo(p.x, p.y); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+            });
+            ctx.fill();
+            requestAnimationFrame(animate);
+        }
+        window.onresize = init; init(); animate();
+    </script>
+</body>
+</html>
